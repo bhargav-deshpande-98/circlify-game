@@ -14,6 +14,15 @@ import {
   initAudio,
 } from '@/lib/game'
 
+// Flutter Bridge type definition
+declare global {
+  interface Window {
+    FlutterBridge?: {
+      postMessage: (message: string) => void
+    }
+  }
+}
+
 const STORAGE_KEY = 'circlify-highscore'
 
 function loadHighScore(): number {
@@ -132,6 +141,16 @@ export function useGame(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
         game.deathReason = 'wrong_tap'
         game.particles = [...game.particles, ...createDeathParticles(game.config)]
         playMissSound()
+
+        // Notify Flutter app about game end
+        if (window.FlutterBridge) {
+          window.FlutterBridge.postMessage(JSON.stringify({
+            event: 'gameEnd',
+            score: game.score,
+            highScore: game.highScore,
+            deathReason: game.deathReason
+          }))
+        }
       }
     }
   }, [initGame])
@@ -180,6 +199,16 @@ export function useGame(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
             game.deathReason = 'swallowed'
             game.particles = [...game.particles, ...createDeathParticles(config)]
             playDeathSound()
+
+            // Notify Flutter app about game end
+            if (window.FlutterBridge) {
+              window.FlutterBridge.postMessage(JSON.stringify({
+                event: 'gameEnd',
+                score: game.score,
+                highScore: game.highScore,
+                deathReason: game.deathReason
+              }))
+            }
           }
         }
         
