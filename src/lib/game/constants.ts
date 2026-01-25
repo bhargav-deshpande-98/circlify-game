@@ -15,8 +15,8 @@ export const createGameConfig = (width: number, height: number): GameConfig => {
     minRingRadius: 45 * scale,
     maxRingRadius: 280 * scale,
     gapAngle: 0.45,
-    shrinkSpeed: 0.1 * scale,
-    shrinkAcceleration: 0.002 * scale,
+    shrinkSpeed: 0.25 * scale,
+    shrinkAcceleration: 0.005 * scale,
     spawnRadius: 300 * scale,
   }
 }

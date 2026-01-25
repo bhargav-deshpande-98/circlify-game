@@ -60,7 +60,7 @@ export function useGame(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
     }
     
     return {
-      state: 'idle',
+      state: 'playing',
       config,
       searchlightAngle: -Math.PI / 2,
       rings,
@@ -85,13 +85,7 @@ export function useGame(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
       gameRef.current = initGame(width, height)
       return
     }
-    
-    // Start game from idle
-    if (game.state === 'idle') {
-      game.state = 'playing'
-      return
-    }
-    
+
     // PLAYING STATE - Check alignment
     if (game.state === 'playing') {
       if (game.rings.length === 0) {
@@ -174,55 +168,53 @@ export function useGame(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
     const game = gameRef.current
     const { config } = game
     
-    if (game.state === 'playing' || game.state === 'idle') {
+    if (game.state === 'playing') {
       // Rotate searchlight
       game.searchlightAngle += config.searchlightSpeed * dt
-      
+
       // Rotate rings
       game.rings.forEach(ring => {
         ring.gapStart += ring.rotationSpeed * dt
       })
-      
-      if (game.state === 'playing') {
-        // Shrink rings (closing in!)
-        game.rings.forEach(ring => {
-          ring.radius -= game.shrinkSpeed * dt
-        })
-        
-        // Check if swallowed
-        if (game.rings.length > 0) {
-          const innerRing = game.rings[0]
-          const innerEdge = innerRing.radius - innerRing.thickness / 2
-          
-          if (innerEdge < config.minRingRadius) {
-            game.state = 'gameover'
-            game.deathReason = 'swallowed'
-            game.particles = [...game.particles, ...createDeathParticles(config)]
-            playDeathSound()
 
-            // Notify Flutter app about game end
-            if (window.FlutterBridge) {
-              window.FlutterBridge.postMessage(JSON.stringify({
-                event: 'gameEnd',
-                score: game.score,
-                highScore: game.highScore,
-                deathReason: game.deathReason
-              }))
-            }
+      // Shrink rings (closing in!)
+      game.rings.forEach(ring => {
+        ring.radius -= game.shrinkSpeed * dt
+      })
+
+      // Check if swallowed
+      if (game.rings.length > 0) {
+        const innerRing = game.rings[0]
+        const innerEdge = innerRing.radius - innerRing.thickness / 2
+
+        if (innerEdge < config.minRingRadius) {
+          game.state = 'gameover'
+          game.deathReason = 'swallowed'
+          game.particles = [...game.particles, ...createDeathParticles(config)]
+          playDeathSound()
+
+          // Notify Flutter app about game end
+          if (window.FlutterBridge) {
+            window.FlutterBridge.postMessage(JSON.stringify({
+              event: 'gameEnd',
+              score: game.score,
+              highScore: game.highScore,
+              deathReason: game.deathReason
+            }))
           }
         }
-        
-        // Clean up collapsed rings
-        game.rings = game.rings.filter(ring => ring.radius > config.minRingRadius - 20)
-        
-        // Spawn new outer rings
-        if (game.rings.length > 0 && game.rings.length < 6) {
-          const outerRing = game.rings[game.rings.length - 1]
-          if (outerRing.radius < config.maxRingRadius - 60) {
-            const newRadius = config.maxRingRadius + 20
-            game.rings.push(generateRing(newRadius, game.nextRingIndex, config))
-            game.nextRingIndex++
-          }
+      }
+
+      // Clean up collapsed rings
+      game.rings = game.rings.filter(ring => ring.radius > config.minRingRadius - 20)
+
+      // Spawn new outer rings
+      if (game.rings.length > 0 && game.rings.length < 6) {
+        const outerRing = game.rings[game.rings.length - 1]
+        if (outerRing.radius < config.maxRingRadius - 60) {
+          const newRadius = config.maxRingRadius + 20
+          game.rings.push(generateRing(newRadius, game.nextRingIndex, config))
+          game.nextRingIndex++
         }
       }
     }

@@ -62,14 +62,15 @@ export function drawSearchlight(
   angle: number,
   config: GameConfig,
   innerRadius: number,
-  isAligned: boolean
+  _isAligned: boolean
 ) {
   const length = Math.min(config.searchlightLength, innerRadius + 20)
   const endX = config.centerX + Math.cos(angle) * length
   const endY = config.centerY + Math.sin(angle) * length
-  
-  const beamColor = isAligned ? COLORS.searchlightAligned : COLORS.searchlight
-  const glowColor = isAligned ? COLORS.searchlightGlowAligned : COLORS.searchlightGlow
+
+  // Always use white - no green alignment indicator
+  const beamColor = COLORS.searchlight
+  const glowColor = COLORS.searchlightGlow
   
   ctx.save()
   
@@ -157,32 +158,6 @@ export function drawUI(
     ctx.font = 'bold 14px Arial'
     ctx.fillStyle = 'rgba(255,255,255,0.2)'
     ctx.fillText(`BEST: ${highScore}`, config.width / 2, 100)
-  }
-  
-  // Alignment indicator during play
-  if (state === 'playing') {
-    ctx.font = 'bold 16px Arial'
-    ctx.fillStyle = isAligned ? 'rgba(0, 255, 136, 0.9)' : 'rgba(255, 100, 100, 0.5)'
-    ctx.fillText(isAligned ? '✓ TAP NOW!' : '✗ WAIT...', config.width / 2, 130)
-  }
-  
-  // Instructions
-  if (state === 'idle') {
-    ctx.font = 'bold 18px Arial'
-    ctx.fillStyle = 'rgba(255,255,255,0.9)'
-    ctx.fillText('TAP WHEN BEAM IS GREEN', config.width / 2, config.height - 110)
-    
-    ctx.font = '14px Arial'
-    ctx.fillStyle = '#00ff88'
-    ctx.fillText('Green beam = Safe to tap!', config.width / 2, config.height - 80)
-    
-    ctx.font = '14px Arial'
-    ctx.fillStyle = '#ff6b6b'
-    ctx.fillText('White beam = DO NOT tap!', config.width / 2, config.height - 55)
-    
-    ctx.font = '12px Arial'
-    ctx.fillStyle = 'rgba(255,255,255,0.4)'
-    ctx.fillText('Tap to start', config.width / 2, config.height - 30)
   }
   
   // Game over
